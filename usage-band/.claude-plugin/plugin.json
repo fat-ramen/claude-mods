@@ -1,0 +1,10 @@
+{
+  "name": "usage-band",
+  "version": "1.0.0",
+  "description": "One minimal line above the prompt: context fill, rate-limit windows and session cost estimate",
+  "types": "./types/index.d.ts",
+  "license": "MIT",
+  "author": {
+    "name": "fat-ramen"
+  }
+}

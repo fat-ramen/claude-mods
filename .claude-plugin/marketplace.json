@@ -1,0 +1,18 @@
+{
+  "name": "claude-mods",
+  "owner": {
+    "name": "fat-ramen"
+  },
+  "plugins": [
+    {
+      "name": "mica-theme",
+      "source": "./mica-theme",
+      "description": "Windows 11 Mica-style background for the Claude desktop and mobile apps"
+    },
+    {
+      "name": "usage-band",
+      "source": "./usage-band",
+      "description": "One faint line above the prompt: 5h, weekly and context usage, with reset times"
+    }
+  ]
+}

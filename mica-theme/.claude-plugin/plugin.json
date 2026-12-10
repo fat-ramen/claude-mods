@@ -1,0 +1,9 @@
+{
+  "name": "mica-theme",
+  "version": "1.0.0",
+  "description": "Windows 11 Mica-style background: soft, blurred, wallpaper-tinted with frosted panels",
+  "license": "MIT",
+  "author": {
+    "name": "fat-ramen"
+  }
+}
