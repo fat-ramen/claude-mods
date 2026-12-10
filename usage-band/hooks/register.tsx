@@ -6,6 +6,8 @@ import type { Usage } from '../types'
 const usage = atom({ plugin: 'usage-band', key: 'usage' } as const, null)
 // Now, ticked once a minute, so "today" in the reset times stays right.
 const now = atom({ plugin: 'usage-band', key: 'now' } as const, 0)
+// The message box's width in cells, from the band above it; 0 until measured.
+const boxColumns = atom({ plugin: 'usage-band', key: 'boxColumns' } as const, 0)
 
 const LABELS: Record<string, string> = { five_hour: '5h:', seven_day: 'Week:', spend_limit: 'Spend:' }
 
@@ -135,11 +137,15 @@ export const register: Register = on => {
 
     const parts = toParts(u, await read($, now))
 
-    // The message box's width: the pane's, less its margin of about a cell and a half each side.
-    const room = e.props.floatColumns - 4
+    // The message box's width, as the band above it last measured it; before that, an
+    // estimate from the pane's width. Never wider than the room the line may float in.
+    const measured = await read($, boxColumns)
+    const box = Math.min(measured > 0 ? measured : e.props.floatColumns - 4, e.props.floatColumns)
+    // The line spans the box less INSET cells at each end, as its text does.
+    const room = box - 2 * INSET
 
     // Drop figures from the end until the line fits.
-    while (parts.length > 0 && lineWidth(parts) > room - INSET) {
+    while (parts.length > 0 && lineWidth(parts) > room) {
       parts.pop()
     }
     if (parts.length === 0) {
@@ -150,17 +156,24 @@ export const register: Register = on => {
 
     return (
       <Box width={0} height={0}>
-        {/* The cell stands at the message box's right edge: reach back to where its text starts,
-            and stand half a row clear of its top edge. */}
-        <Box position="absolute" anchor="above" bottom={0.5} left={-(room - INSET)} width={room - INSET} overflow="hidden">
+        {/* The cell stands at the message box's right edge: span from INSET cells inside its
+            left edge to INSET cells inside its right edge, half a row clear of its top. */}
+        <Box position="absolute" anchor="above" bottom={0.5} left={-(box - INSET)} right={INSET} overflow="hidden">
           <Line Box={Box} Text={Text} parts={parts} />
         </Box>
       </Box>
     )
   })
 
-  // Mobile has no room beside the prompt, so the line goes in the band above it there.
+  // The band above the prompt is as wide as the message box, less the engine's five
+  // cells at its right end: keep that width for the floating line. On mobile, which has
+  // no room beside the prompt, the line goes in this band instead.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    const width = e.props.bodyColumns + 5
+
+    if (width !== (await read($, boxColumns))) {
+      await update($, boxColumns, () => width)
+    }
     if (e.surface !== 'mobile' || e.props.hasSurvey) {
       return next(e)
     }

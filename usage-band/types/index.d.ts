@@ -8,6 +8,6 @@ export type Usage = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'usage-band': { usage: Usage | null; now: number }
+    'usage-band': { usage: Usage | null; now: number; boxColumns: number }
   }
 }
