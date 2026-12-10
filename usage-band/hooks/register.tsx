@@ -6,8 +6,6 @@ import type { Usage } from '../types'
 const usage = atom({ plugin: 'usage-band', key: 'usage' } as const, null)
 // Now, ticked once a minute, so "today" in the reset times stays right.
 const now = atom({ plugin: 'usage-band', key: 'now' } as const, 0)
-// The message box's width in cells, from the band above it; 0 until measured.
-const boxColumns = atom({ plugin: 'usage-band', key: 'boxColumns' } as const, 0)
 
 const LABELS: Record<string, string> = { five_hour: '5h:', seven_day: 'Week:', spend_limit: 'Spend:' }
 
@@ -106,6 +104,10 @@ function Line({ Box, Text, parts }: { Box: Elements[RenderSurface]['Box']; Text:
 }
 
 export const register: Register = on => {
+  // The message box's width in cells, as the band above it last measured it; 0 until
+  // then. Kept here, not in $.state, since drawing may not write state.
+  let boxColumns = 0
+
   on('session.start', async ($, e, next) => {
     const u = await $.session.usage()
     await update($, usage, () => toUsage(u.context, u.rateLimits, u.cost))
@@ -139,8 +141,7 @@ export const register: Register = on => {
 
     // The message box's width, as the band above it last measured it; before that, an
     // estimate from the pane's width. Never wider than the room the line may float in.
-    const measured = await read($, boxColumns)
-    const box = Math.min(measured > 0 ? measured : e.props.floatColumns - 4, e.props.floatColumns)
+    const box = Math.min(boxColumns > 0 ? boxColumns : e.props.floatColumns - 4, e.props.floatColumns)
     // The line spans the box less INSET cells at each end, as its text does.
     const room = box - 2 * INSET
 
@@ -169,11 +170,8 @@ export const register: Register = on => {
   // cells at its right end: keep that width for the floating line. On mobile, which has
   // no room beside the prompt, the line goes in this band instead.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    const width = e.props.bodyColumns + 5
+    boxColumns = e.props.bodyColumns + 5
 
-    if (width !== (await read($, boxColumns))) {
-      await update($, boxColumns, () => width)
-    }
     if (e.surface !== 'mobile' || e.props.hasSurvey) {
       return next(e)
     }
