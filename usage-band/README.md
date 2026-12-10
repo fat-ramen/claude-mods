@@ -14,4 +14,12 @@ Percentages are blue, yellow from 70% and red from 90%. Items drop off the right
 
 The line floats above the message box in the terminal and in the Code tab of the desktop app. The mobile app has no room beside the message box, so there it shows in the strip above it.
 
-Install it from the marketplace in the repository root; see the README there.
+## Install
+
+In a terminal, start Claude Code with `claude` and type:
+
+```
+/plugin install usage-band --marketplace fat-ramen/claude-mods
+```
+
+The Code tab of the desktop app does not accept `/plugin`, so install from a terminal once. See the README in the repository root for updating and removing.

@@ -8,4 +8,12 @@ A Claude Code mod that gives the Claude desktop and mobile apps a Windows 11 Mic
 
 The terminal draws no themes, so this mod changes nothing there. Permission prompts, code blocks and the message box keep the app's own look.
 
-Install it from the marketplace in the repository root; see the README there.
+## Install
+
+In a terminal, start Claude Code with `claude` and type:
+
+```
+/plugin install mica-theme --marketplace fat-ramen/claude-mods
+```
+
+The Code tab of the desktop app does not accept `/plugin`, so install from a terminal once. See the README in the repository root for updating and removing.

@@ -7,7 +7,14 @@ Two mods for Claude Code, in one marketplace:
 
 ## Install
 
-Run these in a terminal on your computer. The Code tab of the desktop app does not accept the `/plugin` command, so install from a terminal once.
+In a terminal, start Claude Code with `claude` and type each line at the prompt:
+
+```
+/plugin install mica-theme --marketplace fat-ramen/claude-mods
+/plugin install usage-band --marketplace fat-ramen/claude-mods
+```
+
+Or run these from a shell. The Code tab of the desktop app does not accept the `/plugin` command, so install from a terminal once.
 
 ```bash
 claude plugin marketplace add fat-ramen/claude-mods
